@@ -12,10 +12,25 @@ add_action( Disciple_Tools_Echo_API::$schedule_cron_event_hook, 'dt_echo_sync_ru
 function dt_echo_sync_run() {
 
     // DT <- Echo Sync
-    sync_echo_to_dt();
+    dt_echo_sync_writing( true );
+    try {
+        sync_echo_to_dt();
+    } finally {
+        dt_echo_sync_writing( false );
+    }
 
     // Age Stale Logs
     dt_echo_logging_aged();
+}
+
+// Whether the Echo -> DT sync is running, the only writer allowed to set dt_echo_convo_ids
+function dt_echo_sync_writing( ?bool $writing = null ): bool {
+    static $is_writing = false;
+    if ( $writing !== null ) {
+        $is_writing = $writing;
+    }
+
+    return $is_writing;
 }
 
 function sync_echo_to_dt() {
