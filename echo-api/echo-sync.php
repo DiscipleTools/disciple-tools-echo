@@ -12,10 +12,25 @@ add_action( Disciple_Tools_Echo_API::$schedule_cron_event_hook, 'dt_echo_sync_ru
 function dt_echo_sync_run() {
 
     // DT <- Echo Sync
-    sync_echo_to_dt();
+    dt_echo_sync_writing( true );
+    try {
+        sync_echo_to_dt();
+    } finally {
+        dt_echo_sync_writing( false );
+    }
 
     // Age Stale Logs
     dt_echo_logging_aged();
+}
+
+// Whether the Echo -> DT sync is running, the only writer allowed to set dt_echo_convo_ids
+function dt_echo_sync_writing( ?bool $writing = null ): bool {
+    static $is_writing = false;
+    if ( $writing !== null ) {
+        $is_writing = $writing;
+    }
+
+    return $is_writing;
 }
 
 function sync_echo_to_dt() {
@@ -399,9 +414,9 @@ function handle_updates( $echo_convo, $dt_record, &$logs ) {
     $fetched_echo_convo         = Disciple_Tools_Echo_API::get_convo_by_id( $echo_convo->chat_id );
     if ( ! empty( $fetched_echo_convo ) && isset( $fetched_echo_convo->messages ) && ! empty( $fetched_echo_convo->messages ) && ( count( $fetched_echo_convo->messages ) > 0 ) ) {
         // Only add messages that have not already been captured
-        // Store chat text as plain text, so markdown images and links don't render in comments
+        // Store chat text as plain text, so HTML, markdown images and links don't render in comments
         foreach ( $fetched_echo_convo->messages as $echo_message ) {
-            $echo_message->body = dt_echo_neutralise_markdown( $echo_message->body ?? '' );
+            $echo_message->body = esc_html( dt_echo_neutralise_markdown( $echo_message->body ?? '' ) );
         }
         $new_echo_messages = dt_record_filter_new_messages( $dt_record, $fetched_echo_convo->messages );
         if ( ! empty( $new_echo_messages ) ) {

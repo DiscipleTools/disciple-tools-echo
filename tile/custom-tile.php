@@ -17,6 +17,8 @@ class Disciple_Tools_Echo_Tile {
     public function __construct() {
         add_filter( 'dt_details_additional_tiles', [ $this, "dt_details_additional_tiles" ], 10, 2 );
         add_filter( "dt_custom_fields_settings", [ $this, "dt_custom_fields" ], 1, 2 );
+        add_filter( 'dt_post_create_fields', [ $this, 'strip_echo_convo_ids' ], 10, 2 );
+        add_filter( 'dt_post_update_fields', [ $this, 'strip_echo_convo_ids' ], 10, 2 );
         // add_action( "dt_details_additional_section", [ $this, "dt_add_section" ], 30, 2 );
     }
 
@@ -37,6 +39,22 @@ class Disciple_Tools_Echo_Tile {
         }
 
         return $tiles;
+    }
+
+    /**
+     * Conversation ids link a contact to Echo transcripts and outcome pushes, so only the Echo sync may write them.
+     *
+     * @param array|WP_Error $fields
+     * @param string $post_type
+     *
+     * @return array|WP_Error
+     */
+    public function strip_echo_convo_ids( $fields, $post_type = '' ) {
+        if ( $post_type === 'contacts' && is_array( $fields ) && ! dt_echo_sync_writing() ) {
+            unset( $fields['dt_echo_convo_ids'] );
+        }
+
+        return $fields;
     }
 
     /**
@@ -70,6 +88,7 @@ class Disciple_Tools_Echo_Tile {
                 'type'        => 'tags',
                 'default'     => [],
                 'tile'        => 'disciple_tools_echo',
+                'readonly'    => true,
                 'icon'        => get_template_directory_uri() . '/dt-assets/images/tag.svg'
             ];
 

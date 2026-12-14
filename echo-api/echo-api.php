@@ -241,6 +241,11 @@ class Disciple_Tools_Echo_API {
             return false;
         }
 
+        // The id becomes a URL path segment, so allow only id characters
+        if ( ! is_scalar( $convo_id ) || ! preg_match( '/^[A-Za-z0-9_-]+$/', (string) $convo_id ) ) {
+            return false;
+        }
+
         // Build update conversation api endpoint request
         $api_endpoint = 'https://' . self::get_api_host() . 'api/conversations/' . $convo_id . '/disposition';
         $args         = array(
