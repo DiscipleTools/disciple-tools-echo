@@ -337,7 +337,8 @@ function handle_singles( $post_id, &$logs ) {
 
 function handle_multiples( $results, $echo_convo, &$logs ) {
 
-    // Iterate results in search of the first record matching echo convo id
+    // Iterate results in search of the first open record matching echo convo id. A merge leaves the ids on the archived record too.
+    $closed_hit = null;
     foreach ( $results as $post_id ) {
 
         // Shortcut! ;)
@@ -345,8 +346,14 @@ function handle_multiples( $results, $echo_convo, &$logs ) {
 
         // If hit contains echo convo id; then we have a winner!
         if ( ! empty( $hit ) && isset( $hit['dt_echo_convo_ids'] ) && is_array( $hit['dt_echo_convo_ids'] ) && in_array( $echo_convo->chat_id, $hit['dt_echo_convo_ids'] ) ) {
-            return $hit;
+            if ( ( $hit['overall_status']['key'] ?? '' ) !== 'closed' ) {
+                return $hit;
+            }
+            $closed_hit = $closed_hit ?? $hit;
         }
+    }
+    if ( $closed_hit ) {
+        return $closed_hit;
     }
 
     // If this point is reached, then return the first valid record within result set
