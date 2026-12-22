@@ -19,6 +19,7 @@ class Disciple_Tools_Echo_Tile {
         add_filter( "dt_custom_fields_settings", [ $this, "dt_custom_fields" ], 1, 2 );
         add_filter( 'dt_post_create_fields', [ $this, 'strip_echo_convo_ids' ], 10, 2 );
         add_filter( 'dt_post_update_fields', [ $this, 'strip_echo_convo_ids' ], 10, 2 );
+        add_action( 'dt_contact_merged', [ $this, 'copy_echo_convo_ids_on_merge' ], 10, 2 );
         // add_action( "dt_details_additional_section", [ $this, "dt_add_section" ], 30, 2 );
     }
 
@@ -55,6 +56,19 @@ class Disciple_Tools_Echo_Tile {
         }
 
         return $fields;
+    }
+
+    /**
+     * Adds the conversation ids of the archived contact to the primary contact, so new messages go to the primary contact.
+     *
+     * @param int $primary_post_id
+     * @param int $archived_post_id
+     */
+    public function copy_echo_convo_ids_on_merge( $primary_post_id, $archived_post_id ) {
+        $convo_ids = array_diff( get_post_meta( $archived_post_id, 'dt_echo_convo_ids' ), get_post_meta( $primary_post_id, 'dt_echo_convo_ids' ) );
+        foreach ( $convo_ids as $convo_id ) {
+            add_post_meta( $primary_post_id, 'dt_echo_convo_ids', $convo_id );
+        }
     }
 
     /**
