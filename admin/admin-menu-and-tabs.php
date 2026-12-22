@@ -303,7 +303,7 @@ class Disciple_Tools_Echo_Tab_General {
 
     private function sort_array_by_name( $array ) {
         usort( $array, function ( $a, $b ) {
-            return strcmp( $a->name, $b->name );
+            return strcmp( $a->name ?? '', $b->name ?? '' );
         } );
 
         return $array;
@@ -312,7 +312,7 @@ class Disciple_Tools_Echo_Tab_General {
     private function array_contains_id( $array, $needle ): bool {
         if ( ! empty( $array ) ) {
             foreach ( $array as $item ) {
-                if ( strtolower( trim( $item->id ) ) === strtolower( trim( $needle ) ) ) {
+                if ( strtolower( trim( $item->id ) ) === strtolower( trim( $needle ?? '' ) ) ) {
                     return true;
                 }
             }
